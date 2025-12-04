@@ -54,12 +54,13 @@ services:
         ros2 launch turtlebot3_gazebo turtlebot3_world.launch.py
       "
     
-    # ヘルスチェック
+    # ヘルスチェック（ROS2環境をsourceしてから実行）
     healthcheck:
-      test: ["CMD", "ros2", "topic", "list"]
+      test: ["CMD-SHELL", "source /opt/ros/jazzy/setup.bash && ros2 topic list"]
       interval: 10s
-      timeout: 5s
-      retries: 5
+      timeout: 10s
+      retries: 6
+      start_period: 30s
 
   # ===========================================================================
   # ROS2 ノードコンテナ（ヘッドレス）

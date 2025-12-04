@@ -23,4 +23,5 @@ echo "終了: Ctrl+C"
 echo "=========================================="
 echo ""
 
-docker compose --profile slam up slam
+# --no-depsで依存サービス（gazebo）を再作成しない
+docker compose --profile slam up --no-deps slam

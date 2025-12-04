@@ -25,4 +25,7 @@ echo "終了: Ctrl+C"
 echo "=========================================="
 echo ""
 
-docker compose --profile teleop up teleop
+# docker compose runでインタラクティブモードで起動
+# --rm: 終了後にコンテナを削除
+# --no-deps: 依存サービス（gazebo）を再作成しない
+docker compose run --rm --no-deps teleop
