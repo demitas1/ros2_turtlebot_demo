@@ -1,0 +1,38 @@
+# マップファイル（サンプル以外）
+turtlebot3_docker/maps/*.pgm
+turtlebot3_docker/maps/*.yaml
+!turtlebot3_docker/maps/.gitkeep
+
+# RViz設定（ユーザー固有）
+turtlebot3_docker/config/*.rviz
+!turtlebot3_docker/config/.gitkeep
+
+# ログ
+*.log
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.Python
+*.egg-info/
+.eggs/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Docker
+.docker/
+
+# ROS2ビルド成果物（ホスト側で開発する場合）
+build/
+install/
+log/

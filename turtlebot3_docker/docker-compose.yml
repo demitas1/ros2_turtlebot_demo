@@ -1,0 +1,214 @@
+# =============================================================================
+# TurtleBot3 シミュレーション - Docker Compose
+# ROS2 Jazzy + Gazebo Harmonic
+# 3コンテナ構成: Gazebo / ROS2ノード / RViz2
+# =============================================================================
+
+services:
+  # ===========================================================================
+  # Gazebo Harmonic シミュレータ
+  # ===========================================================================
+  gazebo:
+    build:
+      context: ./gazebo
+      dockerfile: Dockerfile
+    container_name: tb3_gazebo
+    
+    # ネットワーク: hostモードでDDS通信を簡易化
+    network_mode: host
+    
+    # 環境変数
+    environment:
+      - DISPLAY=${DISPLAY}
+      - QT_X11_NO_MITSHM=1
+      - TURTLEBOT3_MODEL=burger
+      - ROS_DOMAIN_ID=30
+      - RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+      # Wayland問題回避
+      - QT_QPA_PLATFORM=xcb
+      # GPU選択（必要に応じて）
+      - NVIDIA_VISIBLE_DEVICES=all
+      - NVIDIA_DRIVER_CAPABILITIES=all
+    
+    # X11 GUI表示
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+      - ${HOME}/.Xauthority:/root/.Xauthority:rw
+      # 設定ファイル共有（オプション）
+      - ./config:/config:ro
+    
+    # GPU対応（NVIDIA）
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    
+    # 起動コマンド
+    command: >
+      bash -c "
+        source /opt/ros/jazzy/setup.bash &&
+        source /ros2_ws/install/setup.bash &&
+        ros2 launch turtlebot3_gazebo turtlebot3_world.launch.py
+      "
+    
+    # ヘルスチェック
+    healthcheck:
+      test: ["CMD", "ros2", "topic", "list"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ===========================================================================
+  # ROS2 ノードコンテナ（ヘッドレス）
+  # ===========================================================================
+  ros2_nodes:
+    build:
+      context: ./ros2_nodes
+      dockerfile: Dockerfile
+    container_name: tb3_ros2_nodes
+    
+    # ネットワーク: hostモードでDDS通信
+    network_mode: host
+    
+    # 環境変数
+    environment:
+      - TURTLEBOT3_MODEL=burger
+      - ROS_DOMAIN_ID=30
+      - RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+    
+    # ボリューム（ワークスペース共有など）
+    volumes:
+      - ./config:/config:ro
+      # マップ保存用
+      - ./maps:/maps:rw
+    
+    # Gazebo起動後に開始
+    depends_on:
+      gazebo:
+        condition: service_healthy
+    
+    # インタラクティブモード（teleop用）
+    stdin_open: true
+    tty: true
+    
+    # 起動コマンド（待機状態）
+    command: >
+      bash -c "
+        source /opt/ros/jazzy/setup.bash &&
+        source /ros2_ws/install/setup.bash &&
+        echo 'ROS2 nodes container ready.' &&
+        echo 'Available commands:' &&
+        echo '  ros2 run turtlebot3_teleop teleop_keyboard' &&
+        echo '  ros2 launch slam_toolbox online_async_launch.py' &&
+        echo '  ros2 launch turtlebot3_navigation2 navigation2.launch.py' &&
+        bash
+      "
+
+  # ===========================================================================
+  # RViz2 可視化コンテナ
+  # ===========================================================================
+  rviz:
+    build:
+      context: ./rviz
+      dockerfile: Dockerfile
+    container_name: tb3_rviz
+    
+    # ネットワーク: hostモードでDDS通信
+    network_mode: host
+    
+    # 環境変数
+    environment:
+      - DISPLAY=${DISPLAY}
+      - QT_X11_NO_MITSHM=1
+      - TURTLEBOT3_MODEL=burger
+      - ROS_DOMAIN_ID=30
+      - RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+      - QT_QPA_PLATFORM=xcb
+    
+    # X11 GUI表示
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+      - ${HOME}/.Xauthority:/root/.Xauthority:rw
+      # RViz設定ファイル
+      - ./config:/config:ro
+    
+    # Gazebo起動後に開始
+    depends_on:
+      gazebo:
+        condition: service_healthy
+    
+    # 起動コマンド
+    command: >
+      bash -c "
+        source /opt/ros/jazzy/setup.bash &&
+        rviz2
+      "
+
+  # ===========================================================================
+  # Teleop専用コンテナ（オプション）
+  # ===========================================================================
+  teleop:
+    build:
+      context: ./ros2_nodes
+      dockerfile: Dockerfile
+    container_name: tb3_teleop
+    
+    network_mode: host
+    
+    environment:
+      - TURTLEBOT3_MODEL=burger
+      - ROS_DOMAIN_ID=30
+      - RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+    
+    depends_on:
+      gazebo:
+        condition: service_healthy
+    
+    stdin_open: true
+    tty: true
+    
+    # キーボード操作
+    command: >
+      bash -c "
+        source /opt/ros/jazzy/setup.bash &&
+        ros2 run turtlebot3_teleop teleop_keyboard
+      "
+    
+    # デフォルトでは起動しない
+    profiles:
+      - teleop
+
+  # ===========================================================================
+  # SLAM専用コンテナ（オプション）
+  # ===========================================================================
+  slam:
+    build:
+      context: ./ros2_nodes
+      dockerfile: Dockerfile
+    container_name: tb3_slam
+    
+    network_mode: host
+    
+    environment:
+      - TURTLEBOT3_MODEL=burger
+      - ROS_DOMAIN_ID=30
+      - RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+    
+    volumes:
+      - ./maps:/maps:rw
+    
+    depends_on:
+      gazebo:
+        condition: service_healthy
+    
+    command: >
+      bash -c "
+        source /opt/ros/jazzy/setup.bash &&
+        ros2 launch slam_toolbox online_async_launch.py
+      "
+    
+    profiles:
+      - slam
