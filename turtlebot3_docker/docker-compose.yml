@@ -54,13 +54,10 @@ services:
         ros2 launch turtlebot3_gazebo turtlebot3_world.launch.py
       "
     
-    # ヘルスチェック（ROS2環境をsourceしてから実行）
+    # ヘルスチェック無効化
+    # ROS2コマンドがDDS通信で不安定になるため無効化
     healthcheck:
-      test: ["CMD-SHELL", "source /opt/ros/jazzy/setup.bash && ros2 topic list"]
-      interval: 10s
-      timeout: 10s
-      retries: 6
-      start_period: 30s
+      disable: true
 
   # ===========================================================================
   # ROS2 ノードコンテナ（ヘッドレス）
@@ -89,12 +86,12 @@ services:
     # Gazebo起動後に開始
     depends_on:
       gazebo:
-        condition: service_healthy
-    
+        condition: service_started
+
     # インタラクティブモード（teleop用）
     stdin_open: true
     tty: true
-    
+
     # 起動コマンド（待機状態）
     command: >
       bash -c "
@@ -116,10 +113,10 @@ services:
       context: ./rviz
       dockerfile: Dockerfile
     container_name: tb3_rviz
-    
+
     # ネットワーク: hostモードでDDS通信
     network_mode: host
-    
+
     # 環境変数
     environment:
       - DISPLAY=${DISPLAY}
@@ -128,18 +125,18 @@ services:
       - ROS_DOMAIN_ID=30
       - RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
       - QT_QPA_PLATFORM=xcb
-    
+
     # X11 GUI表示
     volumes:
       - /tmp/.X11-unix:/tmp/.X11-unix:rw
       - ${HOME}/.Xauthority:/root/.Xauthority:rw
       # RViz設定ファイル
       - ./config:/config:ro
-    
+
     # Gazebo起動後に開始
     depends_on:
       gazebo:
-        condition: service_healthy
+        condition: service_started
     
     # 起動コマンド
     command: >
@@ -166,18 +163,18 @@ services:
     
     depends_on:
       gazebo:
-        condition: service_healthy
-    
+        condition: service_started
+
     stdin_open: true
     tty: true
-    
+
     # キーボード操作
     command: >
       bash -c "
         source /opt/ros/jazzy/setup.bash &&
         ros2 run turtlebot3_teleop teleop_keyboard
       "
-    
+
     # デフォルトでは起動しない
     profiles:
       - teleop
@@ -190,20 +187,20 @@ services:
       context: ./ros2_nodes
       dockerfile: Dockerfile
     container_name: tb3_slam
-    
+
     network_mode: host
-    
+
     environment:
       - TURTLEBOT3_MODEL=burger
       - ROS_DOMAIN_ID=30
       - RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
-    
+
     volumes:
       - ./maps:/maps:rw
-    
+
     depends_on:
       gazebo:
-        condition: service_healthy
+        condition: service_started
     
     command: >
       bash -c "

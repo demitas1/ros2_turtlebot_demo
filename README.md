@@ -55,6 +55,7 @@ ros2_turtlebot_demo/
 ├── scripts/                    # 操作スクリプト
 │   ├── start.sh               # 基本起動
 │   ├── stop.sh                # 終了
+│   ├── rviz.sh                # RViz2起動
 │   ├── teleop.sh              # キーボード操作
 │   ├── slam.sh                # SLAM起動
 │   ├── save_map.sh            # マップ保存
@@ -89,7 +90,7 @@ docker compose build
 ### 2. 起動
 
 ```bash
-# 基本起動（Gazebo + RViz + ROS2ノード）
+# 基本起動（Gazebo + ROS2ノード）
 ./scripts/start.sh
 
 # オプション付き起動
@@ -102,6 +103,9 @@ docker compose build
 ### 3. 操作（別ターミナルで実行）
 
 ```bash
+# RViz2（可視化）
+./scripts/rviz.sh
+
 # キーボード操作
 ./scripts/teleop.sh
 
@@ -135,13 +139,16 @@ cd turtlebot3_docker
 xhost +local:docker
 
 # 起動
-docker compose up gazebo rviz ros2_nodes
+docker compose up gazebo ros2_nodes
+
+# RViz2（別ターミナル）
+docker compose up --no-deps rviz
 
 # Teleop（別ターミナル）
-docker compose --profile teleop up teleop
+docker compose run --rm --no-deps --name tb3_teleop teleop
 
 # SLAM（別ターミナル）
-docker compose --profile slam up slam
+docker compose --profile slam up --no-deps slam
 
 # 終了
 docker compose down

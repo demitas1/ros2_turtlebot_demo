@@ -60,7 +60,10 @@ docker compose build
 # ターミナル1: 基本起動
 ./scripts/start.sh
 
-# ターミナル2: Teleop起動
+# ターミナル2: RViz2起動（オプション）
+./scripts/rviz.sh
+
+# ターミナル3: Teleop起動
 ./scripts/teleop.sh
 ```
 
@@ -113,10 +116,13 @@ ros2 topic echo /odom
 # ターミナル1: 基本起動
 ./scripts/start.sh
 
-# ターミナル2: SLAM起動
+# ターミナル2: RViz2起動
+./scripts/rviz.sh
+
+# ターミナル3: SLAM起動
 ./scripts/slam.sh
 
-# ターミナル3: Teleop（手動で環境を走行）
+# ターミナル4: Teleop（手動で環境を走行）
 ./scripts/teleop.sh
 ```
 
@@ -180,7 +186,10 @@ ros2 topic echo /odom
 # ターミナル1: 基本起動
 ./scripts/start.sh
 
-# ターミナル2: Navigation2起動（事前に作成したマップを使用）
+# ターミナル2: RViz2起動
+./scripts/rviz.sh
+
+# ターミナル3: Navigation2起動（事前に作成したマップを使用）
 ./scripts/nav2.sh my_map
 ```
 
@@ -290,10 +299,13 @@ ros2 run turtlebot3_gazebo turtlebot3_drive
 ### 実行手順
 
 ```bash
-# 基本起動
+# ターミナル1: 基本起動
 ./scripts/start.sh
 
-# シェルでトピック確認
+# ターミナル2: RViz2起動
+./scripts/rviz.sh
+
+# ターミナル3: シェルでトピック確認
 ./scripts/shell.sh
 
 # トピック一覧確認
@@ -342,10 +354,13 @@ ros2 topic echo /imu
 ### 実行手順
 
 ```bash
-# 基本起動
+# ターミナル1: 基本起動
 ./scripts/start.sh
 
-# シェルアクセス
+# ターミナル2: RViz2起動（TF表示用）
+./scripts/rviz.sh
+
+# ターミナル3: シェルアクセス
 ./scripts/shell.sh
 
 # TFツリーをPDF出力
@@ -473,6 +488,9 @@ ros2 topic echo /local_costmap/costmap
 ```bash
 # === 起動 ===
 ./scripts/start.sh
+
+# === RViz2 ===
+./scripts/rviz.sh
 
 # === Teleop ===
 ./scripts/teleop.sh

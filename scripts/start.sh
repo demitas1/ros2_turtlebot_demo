@@ -92,7 +92,6 @@ echo "=========================================="
 echo ""
 echo "起動サービス:"
 echo "  - Gazebo (シミュレータ)"
-echo "  - RViz2 (可視化)"
 echo "  - ROS2 Nodes (制御ノード)"
 if [ "$TELEOP" = true ]; then
     echo "  - Teleop (キーボード操作)"
@@ -101,13 +100,17 @@ if [ "$SLAM" = true ]; then
     echo "  - SLAM (地図作成)"
 fi
 echo ""
+echo "別ターミナルで実行:"
+echo "  ./scripts/rviz.sh      # RViz2起動"
+echo "  ./scripts/teleop.sh    # キーボード操作"
+echo ""
 echo "終了: Ctrl+C または ./scripts/stop.sh"
 echo "=========================================="
 echo ""
 
 # docker compose up実行
 if [ -n "$PROFILES" ]; then
-    docker compose $PROFILES up gazebo rviz ros2_nodes
+    docker compose $PROFILES up gazebo ros2_nodes
 else
-    docker compose up gazebo rviz ros2_nodes
+    docker compose up gazebo ros2_nodes
 fi

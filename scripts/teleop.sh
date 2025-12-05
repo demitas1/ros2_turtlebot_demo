@@ -28,4 +28,5 @@ echo ""
 # docker compose runでインタラクティブモードで起動
 # --rm: 終了後にコンテナを削除
 # --no-deps: 依存サービス（gazebo）を再作成しない
-docker compose run --rm --no-deps teleop
+# --name: コンテナ名を固定
+docker compose run --rm --no-deps --name tb3_teleop teleop
