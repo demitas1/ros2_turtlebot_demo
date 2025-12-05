@@ -80,14 +80,36 @@ ros2_turtlebot_demo/
 
 ## クイックスタート
 
-### 1. ビルド
+### 1. 環境設定
 
 ```bash
 cd turtlebot3_docker
+cp .env.example .env
+```
+
+必要に応じて`.env`を編集：
+
+```bash
+# ロボットモデル: burger / waffle / waffle_pi
+TURTLEBOT3_MODEL=burger
+
+# ROS2ドメインID
+ROS_DOMAIN_ID=30
+
+# UIスケール（0.5〜1.0、小さいほどUIが縮小）
+QT_SCALE_FACTOR=0.5
+
+# ワールド: empty_world / turtlebot3_world / turtlebot3_house
+GAZEBO_WORLD=turtlebot3_world
+```
+
+### 2. ビルド
+
+```bash
 docker compose build
 ```
 
-### 2. 起動
+### 3. 起動
 
 ```bash
 # 基本起動（Gazebo + ROS2ノード）
@@ -100,7 +122,7 @@ docker compose build
 ./scripts/start.sh --build      # ビルド後に起動
 ```
 
-### 3. 操作（別ターミナルで実行）
+### 4. 操作（別ターミナルで実行）
 
 ```bash
 # RViz2（可視化）
@@ -122,7 +144,7 @@ docker compose build
 ./scripts/shell.sh
 ```
 
-### 4. 終了
+### 5. 終了
 
 ```bash
 ./scripts/stop.sh
@@ -194,29 +216,26 @@ docker compose exec gazebo nvidia-smi
 
 ## 環境変数
 
+`.env`ファイルで設定可能な変数：
+
 | 変数 | デフォルト | 説明 |
 |------|-----------|------|
 | TURTLEBOT3_MODEL | burger | ロボットモデル (burger/waffle/waffle_pi) |
 | ROS_DOMAIN_ID | 30 | ROS2ドメインID |
 | RMW_IMPLEMENTATION | rmw_cyclonedds_cpp | DDSミドルウェア |
+| QT_SCALE_FACTOR | 0.5 | UIスケール (0.5〜1.0) |
+| GAZEBO_WORLD | turtlebot3_world | 使用するワールド |
 
 ## ワールド変更
 
-docker-compose.ymlのgazeboサービスのcommandを編集：
+`.env`の`GAZEBO_WORLD`を変更：
 
-```yaml
-command: >
-  bash -c "
-    source /opt/ros/jazzy/setup.bash &&
-    source /ros2_ws/install/setup.bash &&
-    ros2 launch turtlebot3_gazebo turtlebot3_house.launch.py
-  "
+```bash
+# 利用可能なワールド
+GAZEBO_WORLD=empty_world        # 空の環境
+GAZEBO_WORLD=turtlebot3_world   # デフォルト（障害物あり）
+GAZEBO_WORLD=turtlebot3_house   # 室内環境
 ```
-
-利用可能なワールド:
-- `empty_world.launch.py`
-- `turtlebot3_world.launch.py`（デフォルト）
-- `turtlebot3_house.launch.py`
 
 ## 詳細なデモ手順
 

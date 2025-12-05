@@ -21,22 +21,24 @@ services:
     environment:
       - DISPLAY=${DISPLAY}
       - QT_X11_NO_MITSHM=1
-      - TURTLEBOT3_MODEL=burger
-      - ROS_DOMAIN_ID=30
-      - RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+      - TURTLEBOT3_MODEL=${TURTLEBOT3_MODEL:-burger}
+      - ROS_DOMAIN_ID=${ROS_DOMAIN_ID:-30}
+      - RMW_IMPLEMENTATION=${RMW_IMPLEMENTATION:-rmw_cyclonedds_cpp}
       # Wayland問題回避
       - QT_QPA_PLATFORM=xcb
+      # UIスケール調整
+      - QT_SCALE_FACTOR=${QT_SCALE_FACTOR:-0.5}
       # GPU選択（必要に応じて）
       - NVIDIA_VISIBLE_DEVICES=all
       - NVIDIA_DRIVER_CAPABILITIES=all
-    
+
     # X11 GUI表示
     volumes:
       - /tmp/.X11-unix:/tmp/.X11-unix:rw
       - ${HOME}/.Xauthority:/root/.Xauthority:rw
       # 設定ファイル共有（オプション）
       - ./config:/config:ro
-    
+
     # GPU対応（NVIDIA）
     deploy:
       resources:
@@ -45,13 +47,13 @@ services:
             - driver: nvidia
               count: all
               capabilities: [gpu]
-    
+
     # 起動コマンド
     command: >
       bash -c "
         source /opt/ros/jazzy/setup.bash &&
         source /ros2_ws/install/setup.bash &&
-        ros2 launch turtlebot3_gazebo turtlebot3_world.launch.py
+        ros2 launch turtlebot3_gazebo ${GAZEBO_WORLD:-turtlebot3_world}.launch.py
       "
     
     # ヘルスチェック無効化
@@ -67,15 +69,15 @@ services:
       context: ./ros2_nodes
       dockerfile: Dockerfile
     container_name: tb3_ros2_nodes
-    
+
     # ネットワーク: hostモードでDDS通信
     network_mode: host
-    
+
     # 環境変数
     environment:
-      - TURTLEBOT3_MODEL=burger
-      - ROS_DOMAIN_ID=30
-      - RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+      - TURTLEBOT3_MODEL=${TURTLEBOT3_MODEL:-burger}
+      - ROS_DOMAIN_ID=${ROS_DOMAIN_ID:-30}
+      - RMW_IMPLEMENTATION=${RMW_IMPLEMENTATION:-rmw_cyclonedds_cpp}
     
     # ボリューム（ワークスペース共有など）
     volumes:
@@ -121,10 +123,12 @@ services:
     environment:
       - DISPLAY=${DISPLAY}
       - QT_X11_NO_MITSHM=1
-      - TURTLEBOT3_MODEL=burger
-      - ROS_DOMAIN_ID=30
-      - RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+      - TURTLEBOT3_MODEL=${TURTLEBOT3_MODEL:-burger}
+      - ROS_DOMAIN_ID=${ROS_DOMAIN_ID:-30}
+      - RMW_IMPLEMENTATION=${RMW_IMPLEMENTATION:-rmw_cyclonedds_cpp}
       - QT_QPA_PLATFORM=xcb
+      # QT_SCALE_FACTORはRViz2で表示が崩れるため無効化
+      #- QT_SCALE_FACTOR=${QT_SCALE_FACTOR:-0.5}
 
     # X11 GUI表示
     volumes:
@@ -153,13 +157,13 @@ services:
       context: ./ros2_nodes
       dockerfile: Dockerfile
     container_name: tb3_teleop
-    
+
     network_mode: host
-    
+
     environment:
-      - TURTLEBOT3_MODEL=burger
-      - ROS_DOMAIN_ID=30
-      - RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+      - TURTLEBOT3_MODEL=${TURTLEBOT3_MODEL:-burger}
+      - ROS_DOMAIN_ID=${ROS_DOMAIN_ID:-30}
+      - RMW_IMPLEMENTATION=${RMW_IMPLEMENTATION:-rmw_cyclonedds_cpp}
     
     depends_on:
       gazebo:
@@ -191,9 +195,9 @@ services:
     network_mode: host
 
     environment:
-      - TURTLEBOT3_MODEL=burger
-      - ROS_DOMAIN_ID=30
-      - RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+      - TURTLEBOT3_MODEL=${TURTLEBOT3_MODEL:-burger}
+      - ROS_DOMAIN_ID=${ROS_DOMAIN_ID:-30}
+      - RMW_IMPLEMENTATION=${RMW_IMPLEMENTATION:-rmw_cyclonedds_cpp}
 
     volumes:
       - ./maps:/maps:rw

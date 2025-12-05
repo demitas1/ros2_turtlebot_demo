@@ -36,3 +36,9 @@ Thumbs.db
 build/
 install/
 log/
+
+# 一時ファイル・メモ
+tmp/
+
+# 環境設定ファイル（個人設定）
+turtlebot3_docker/.env
